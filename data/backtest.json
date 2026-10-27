@@ -1,0 +1,94 @@
+{
+  "corte": "2025-09-29",
+  "semanas_evaluadas": 13,
+  "top_global": 1000,
+  "generado": "2026-10-26T12:51:16",
+  "tiendas_evaluadas": 3060,
+  "huecos_candidatos": 25380,
+  "adopciones": 1186,
+  "metodos": [
+    {
+      "metodo": "Modelo (prioridad)",
+      "auc": 0.7832708477468736,
+      "precision_top": 0.145,
+      "valor_top": 0.25958901365889975,
+      "recall_1": 0.3456998313659359
+    },
+    {
+      "metodo": "Solo gemelas",
+      "auc": 0.7818786792427317,
+      "precision_top": 0.184,
+      "valor_top": 0.19148057179355835,
+      "recall_1": 0.37436762225969644
+    },
+    {
+      "metodo": "Clusters KMeans",
+      "auc": 0.7162541588712154,
+      "precision_top": 0.133,
+      "valor_top": 0.12676935700443587,
+      "recall_1": 0.35834738617200673
+    },
+    {
+      "metodo": "Pares canal x tamaño x zona",
+      "auc": 0.7206673856534329,
+      "precision_top": 0.109,
+      "valor_top": 0.12165682555413213,
+      "recall_1": 0.403035413153457
+    },
+    {
+      "metodo": "Más vendido global",
+      "auc": 0.6938547855369769,
+      "precision_top": 0.112,
+      "valor_top": 0.11662947239203669,
+      "recall_1": 0.3617200674536256
+    }
+  ],
+  "por_tipo": [
+    {
+      "tipo": "Baja demanda",
+      "tasa_adopcion": 0.13435114503816795,
+      "adopciones": 176,
+      "huecos": 1310
+    },
+    {
+      "tipo": "No disponible",
+      "tasa_adopcion": 0.0,
+      "adopciones": 0,
+      "huecos": 1407
+    },
+    {
+      "tipo": "Oportunidad · captura",
+      "tasa_adopcion": 0.15005793742757823,
+      "adopciones": 259,
+      "huecos": 1726
+    },
+    {
+      "tipo": "Oportunidad · expansión",
+      "tasa_adopcion": 0.10710382513661203,
+      "adopciones": 98,
+      "huecos": 915
+    },
+    {
+      "tipo": "Perfil de tienda",
+      "tasa_adopcion": 0.009934171154997009,
+      "adopciones": 83,
+      "huecos": 8355
+    },
+    {
+      "tipo": "Terreno de la competencia",
+      "tasa_adopcion": 0.04885574697865775,
+      "adopciones": 570,
+      "huecos": 11667
+    }
+  ],
+  "simulador": {
+    "pares": 357,
+    "dentro_rango": 0.4173669467787115,
+    "debajo": 0.28291316526610644,
+    "encima": 0.29971988795518206,
+    "real_semanal": 6518.842536519036,
+    "estimado_medio": 10988.695703881229,
+    "estimado_bajo": 4656.260206394448,
+    "estimado_alto": 14722.940782608668
+  }
+}
