@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+
+# Test, coverage and type-checker caches
+.pytest_cache/
+.mypy_cache/
+.pyre/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Jupyter and local tooling
+.ipynb_checkpoints/
+.python-version
+
+# Streamlit and local application state
+.streamlit/secrets.toml
+
+# DuckDB local database files and write-ahead logs
+data/*.duckdb
+data/*.duckdb.wal
+data/*.duckdb.tmp
+
+# User-uploaded files and generated local data
+data/subidas/
+
+# Generated operating-system metadata
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Editor and IDE metadata
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
