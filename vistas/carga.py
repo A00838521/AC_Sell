@@ -2,9 +2,8 @@ import streamlit as st
 
 from arca import config, db, evaluacion, ingesta, pipeline, ui
 
-st.title("Carga semanal")
-st.caption("Cada semana se suben el sell-out y el sell-in. El sistema valida, guarda la semana, mide qué tan "
-           "bien acertaron las recomendaciones anteriores, actualiza perfiles y reentrena el modelo.")
+ui.encabezado("Carga semanal", "Cada semana se suben el sell-out y el sell-in. El sistema valida, guarda la "
+                               "semana, mide los aciertos anteriores, actualiza perfiles y reentrena el modelo.")
 
 
 def mostrar_reporte(nombre, rep):
@@ -50,6 +49,45 @@ def mostrar_resultado(res):
     st.success(f"Datos procesados hasta {res['corte']:%d/%m/%Y}. {texto}", icon=":material/task_alt:")
 
 
+
+def reiniciar():
+    with st.expander("Reiniciar demo" if ui.listo() else "Crear la base", icon=":material/restart_alt:",
+                     expanded=not ui.listo()):
+        st.write(f"Carga la historia hasta el {config.CORTE_INICIAL:%d/%m/%Y} (semana 40) desde "
+                 f"{config.FUENTE}, entrena los modelos y corre el backtest. Tarda un par de minutos.")
+        confirmo = st.checkbox("Entiendo que se borran las semanas cargadas y las versiones de modelos")
+        if st.button("Reiniciar", disabled=not confirmo, icon=":material/restart_alt:"):
+            ui.conexion().close()
+            ui.conexion.clear()
+            with st.status("Reiniciando", expanded=True) as estado:
+                con = pipeline.inicializar(config.CORTE_INICIAL, st.write)
+                st.write("Backtest contra las 13 semanas siguientes")
+                evaluacion.backtest(con, config.CORTE_INICIAL)
+                db.publicar(con)
+                con.close()
+                estado.update(label="Base reiniciada", state="complete", expanded=False)
+            st.cache_data.clear()
+            st.rerun()
+
+
+def historial():
+    st.subheader("Historial de cargas", anchor=False)
+    st.dataframe(ui.consulta("SELECT * FROM cargas ORDER BY id DESC"), hide_index=True, width="stretch",
+                 column_config={"id": None, "tipo": "Tipo", "archivo": "Archivo", "semanas": "Semanas",
+                                "filas": st.column_config.NumberColumn("Filas", format="localized"),
+                                "duplicados": st.column_config.NumberColumn("Duplicados", format="localized"),
+                                "cargado_en": st.column_config.DatetimeColumn("Cargado", format="DD/MM/YYYY HH:mm")})
+
+
+if ui.solo_consulta():
+    st.info("Esta copia del tablero es de solo consulta: muestra los resultados publicados en "
+            f"publicado/tablero.duckdb con datos hasta el {ui.corte():%d/%m/%Y}. Para cargar semanas hace falta "
+            "la carpeta parquet/limpio del reto junto a esta carpeta.", icon=":material/visibility:")
+    if config.FUENTE.exists():
+        reiniciar()
+    historial()
+    st.stop()
+
 if ui.listo():
     con = ui.cursor()
     so = ingesta.semanas_cargadas(con, "sellout")
@@ -64,7 +102,7 @@ if ui.listo():
     cargadas = {str(s) for s in so}
     pendientes = [s for s in demo if s not in cargadas]
 
-    st.subheader("Demo: subir la siguiente semana")
+    st.subheader("Demo: subir la siguiente semana", anchor=False)
     if pendientes:
         st.caption(f"Quedan {len(pendientes)} semanas de la demo (de {pendientes[0]} a {pendientes[-1]}). "
                    "Cada una son los archivos de sell-out y sell-in de esa semana, igual que los mandaría Arca.")
@@ -85,7 +123,7 @@ if ui.listo():
     else:
         st.caption("Ya se cargaron todas las semanas de la demo.")
 
-st.subheader("Subir archivos")
+st.subheader("Subir archivos", anchor=False)
 st.caption("CSV, CSV.GZ o Parquet con las mismas columnas que los archivos reto_sellout_semanal_mx y "
            "reto_sellin_semanal_mx.")
 izq, der = st.columns(2)
@@ -111,10 +149,10 @@ if ui.listo():
             res = cargar_y_procesar([x[:4] for x in listos], "archivos subidos")
             mostrar_resultado(res)
 elif any(subidos.values()):
-    st.info("Primero inicializa la base con Reiniciar demo.")
+    st.info("Primero crea la base.")
 
 if ui.listo():
-    st.subheader("Memoria del modelo")
+    st.subheader("Memoria del modelo", anchor=False)
     st.caption("Cada semana pasada pesa 0.5^(semanas atrás / vida media) al entrenar, y el perfil de cada tienda "
                "se actualiza como alfa x perfil de la semana + (1 - alfa) x perfil anterior.")
     con = ui.cursor()
@@ -127,25 +165,6 @@ if ui.listo():
         db.guardar_parametro(ui.conexion(), "alfa_perfil", alfa)
         mostrar_resultado(cargar_y_procesar([], "reentrenamiento"))
 
-    st.subheader("Historial de cargas")
-    st.dataframe(ui.consulta("SELECT * FROM cargas ORDER BY id DESC"), hide_index=True, width="stretch",
-                 column_config={"id": None, "tipo": "Tipo", "archivo": "Archivo", "semanas": "Semanas",
-                                "filas": st.column_config.NumberColumn("Filas", format="localized"),
-                                "duplicados": st.column_config.NumberColumn("Duplicados", format="localized"),
-                                "cargado_en": st.column_config.DatetimeColumn("Cargado", format="DD/MM/YYYY HH:mm")})
+    historial()
 
-with st.expander("Reiniciar demo", icon=":material/restart_alt:"):
-    st.write(f"Borra la base y vuelve a cargar la historia hasta {config.CORTE_INICIAL:%d/%m/%Y} "
-             "(semana 40). Tarda un par de minutos.")
-    confirmo = st.checkbox("Entiendo que se borran las semanas cargadas y las versiones de modelos")
-    if st.button("Reiniciar", disabled=not confirmo, icon=":material/restart_alt:"):
-        ui.conexion().close()
-        ui.conexion.clear()
-        with st.status("Reiniciando", expanded=True) as estado:
-            con = pipeline.inicializar(config.CORTE_INICIAL, st.write)
-            st.write("Backtest contra las 13 semanas siguientes")
-            evaluacion.backtest(con, config.CORTE_INICIAL)
-            con.close()
-            estado.update(label="Base reiniciada", state="complete", expanded=False)
-        st.cache_data.clear()
-        st.rerun()
+reiniciar()

@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from arca import config, evaluacion, pipeline  # noqa: E402
+from arca import config, db, evaluacion, pipeline  # noqa: E402
 from preparar_demo import preparar  # noqa: E402
 
 if __name__ == "__main__":
@@ -20,6 +20,7 @@ if __name__ == "__main__":
     con = pipeline.inicializar(config.CORTE_INICIAL, paso)
     paso("Backtest contra las 13 semanas siguientes")
     res = evaluacion.backtest(con, config.CORTE_INICIAL)
+    db.publicar(con)
     for m in res["metodos"]:
         print(f"  {m['metodo']:<30} AUC {m['auc']:.3f}  precisión top {m['precision_top']:.1%}  "
               f"valor top {m['valor_top']:.1%}  acierto top 1 por tienda {m['recall_1']:.1%}")

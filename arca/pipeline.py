@@ -82,8 +82,21 @@ def procesar(con, progreso=print, forzar=False):
     db.reemplazar_tabla(con, "opp_skus", oportunidades.sugerir_skus(con, corte, opps, gemelas))
     db.reemplazar_tabla(con, "tasas_captura", simulador.tasas_captura(con, corte, opps))
     db.reemplazar_tabla(con, "importancias", oportunidades.importancias(modelo))
+    guardar_venta_semana(con)
     db.guardar_estado(con, "ultimo_corte", corte)
     db.guardar_estado(con, "procesado_en", datetime.now().isoformat(timespec="seconds"))
+    progreso("Publicando la copia de consulta")
+    db.publicar(con)
     progreso("Listo")
     return {"corte": corte, "nuevas": nuevas, "version": version, "activado": activar,
             "val_retador": val_retador, "val_campeon": val_campeon}
+
+
+def guardar_venta_semana(con):
+    con.execute("""
+        CREATE OR REPLACE TABLE venta_semana AS
+        WITH c AS (SELECT DISTINCT category, true AS de_arca FROM oportunidades)
+        SELECT s.store_id, s.year_week,
+               sum(s.rev_ac) FILTER (WHERE c.de_arca) AS arca,
+               sum(s.rev_tot - s.rev_ac) FILTER (WHERE c.de_arca) AS competencia
+        FROM agg_sellout s LEFT JOIN c USING (category) GROUP BY ALL""")

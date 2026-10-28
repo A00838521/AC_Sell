@@ -158,5 +158,5 @@ def backtest(con, corte, semanas=config.VENTANA, top_global=1000):
             "real_semanal": float(sim["post_sem"].sum()), "estimado_medio": float(sim["medio"].sum()),
             "estimado_bajo": float(sim["bajo"].sum()), "estimado_alto": float(sim["alto"].sum())},
     }
-    config.BACKTEST.write_text(json.dumps(salida, ensure_ascii=False, indent=2))
+    db.guardar_estado(con, "backtest", json.dumps(salida, ensure_ascii=False))
     return salida

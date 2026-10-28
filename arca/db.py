@@ -1,3 +1,5 @@
+import os
+
 import duckdb
 
 from . import config
@@ -27,9 +29,15 @@ CREATE TABLE IF NOT EXISTS metricas_semana (
     aciertos_popular INTEGER, version_modelo INTEGER);
 """
 
+TABLAS_TABLERO = ("estado", "parametros", "cargas", "model_runs", "metricas_semana", "arquetipos", "perfil_tienda",
+                  "perfil_hist", "relacion_hist", "gemelas", "oportunidades", "opp_skus", "tasas_captura",
+                  "importancias", "venta_semana")
 
-def conectar(ruta=None):
-    con = duckdb.connect(str(ruta or config.BD))
+
+def conectar(ruta=None, solo_lectura=False):
+    if not solo_lectura:
+        config.DATOS.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect(str(ruta or config.BD), read_only=solo_lectura)
     con.execute(f"SET memory_limit='{config.MEMORIA_DUCKDB}'")
     con.execute("SET preserve_insertion_order=false")
     return con
@@ -67,5 +75,19 @@ def reemplazar_tabla(con, nombre, df):
 
 def existe_tabla(con, nombre):
     return con.execute(
-        "SELECT count(*) FROM information_schema.tables WHERE table_name = ?", [nombre]
-    ).fetchone()[0] > 0
+        "SELECT count(*) FROM information_schema.tables WHERE table_name = ? AND table_catalog = current_database()",
+        [nombre]).fetchone()[0] > 0
+
+
+def publicar(con):
+    config.PUBLICADO.mkdir(parents=True, exist_ok=True)
+    temporal = config.BD_PUBLICADA.with_name("tablero_nuevo.duckdb")
+    temporal.unlink(missing_ok=True)
+    con.execute(f"ATTACH '{temporal}' AS publicado")
+    try:
+        for tabla in TABLAS_TABLERO:
+            if existe_tabla(con, tabla):
+                con.execute(f"CREATE TABLE publicado.{tabla} AS SELECT * FROM {tabla}")
+    finally:
+        con.execute("DETACH publicado")
+    os.replace(temporal, config.BD_PUBLICADA)

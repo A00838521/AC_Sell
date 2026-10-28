@@ -4,7 +4,7 @@ Prototipo de dashboard que recibe el sell-in y el sell-out semanal, clasifica ti
 
 ## Requisitos
 
-Python 3.11 o mayor y la carpeta parquet/limpio del reto (se genera en la Entrega 1). La carpeta mvp_arca debe estar dentro de la carpeta del reto, junto a parquet. Si está en otro lugar, hay que cambiar FUENTE en arca/config.py.
+Python 3.11 o mayor. Para ver el dashboard basta con lo que está en el repositorio. Para crear la base completa y cargar semanas hace falta la carpeta parquet/limpio del reto (se genera en la Entrega 1). La carpeta mvp_arca debe estar dentro de la carpeta del reto, junto a parquet. Si está en otro lugar, hay que cambiar FUENTE en arca/config.py.
 
 ## Instalación
 
@@ -24,7 +24,11 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 ```
 
-## Primera vez
+## Ver el dashboard recién clonado
+
+El repositorio trae publicado/tablero.duckdb, una copia de consulta con los resultados (unos 25 MB). Si no existe data/arca.duckdb, el dashboard abre esa copia en modo de solo consulta: se ven todas las páginas, pero no se pueden cargar semanas.
+
+## Crear la base completa
 
 ```
 .venv/bin/python scripts/inicializar.py
@@ -40,9 +44,13 @@ Este script separa las semanas 41 a 53 en archivos semanales dentro de demo_sema
 
 Se abre en http://localhost:8501.
 
+## Repositorio
+
+La base completa (data/arca.duckdb pasa de 100 MB), el lago de parquet, las versiones de modelos y las semanas de la demo no se suben: están en .gitignore y se regeneran con scripts/inicializar.py. Cada vez que se procesa una semana se actualiza publicado/tablero.duckdb. Para que el repositorio muestre los resultados más recientes hay que hacer commit de ese archivo.
+
 ## Demo
 
-En Carga semanal, el botón Cargar y procesar sube la siguiente semana de la demo como si la mandara Arca. Cada semana tarda unos 25 segundos. Después de cada carga cambian las páginas Perfiles de tienda, Oportunidades y Modelos (aciertos y versiones). También se pueden subir archivos propios con las columnas de reto_sellout_semanal_mx y reto_sellin_semanal_mx, en CSV, CSV.GZ o Parquet. Reiniciar demo regresa todo a la semana 40.
+En Carga semanal, el botón Cargar y procesar sube la siguiente semana de la demo como si la mandara Arca. Cada semana tarda unos 25 segundos. Después de cada carga cambian las páginas Perfiles, Oportunidades y Modelos (aciertos y versiones). También se pueden subir archivos propios con las columnas de reto_sellout_semanal_mx y reto_sellin_semanal_mx, en CSV, CSV.GZ o Parquet. Reiniciar demo regresa todo a la semana 40.
 
 **Importante.** DuckDB solo deja que un proceso escriba en la base. Antes de correr scripts/inicializar.py hay que cerrar el dashboard.
 
@@ -52,8 +60,11 @@ En Carga semanal, el botón Cargar y procesar sube la siguiente semana de la dem
 app.py              navegación de Streamlit
 vistas/             una página por archivo
 arca/               lógica: ingesta, features, perfiles, oportunidades, simulador, evaluacion, registro, pipeline
+assets/             logo de Arca Continental
+.streamlit/         tema en rojo y blanco
+publicado/          tablero.duckdb, copia de consulta que sí va en el repositorio
 scripts/            inicializar.py y preparar_demo.py
-data/               arca.duckdb, lago de parquet por semana, subidas y backtest.json
-modelos/            versiones de modelos (joblib)
-demo_semanas/       archivos semanales para la demo
+data/               arca.duckdb, lago de parquet por semana y subidas (no se sube)
+modelos/            versiones de modelos en joblib (no se sube)
+demo_semanas/       archivos semanales para la demo (no se sube)
 ```

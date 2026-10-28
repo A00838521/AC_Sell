@@ -1,14 +1,16 @@
 import streamlit as st
 
-st.set_page_config(page_title="Arca · Oportunidades en punto de venta", page_icon=":material/storefront:",
+from arca import config
+
+st.set_page_config(page_title="Arca Continental · Oportunidades", page_icon=str(config.ASSETS / "icono_arca.svg"),
                    layout="wide")
 
 paginas = [
-    st.Page("vistas/resumen.py", title="Resumen", icon=":material/dashboard:", default=True),
-    st.Page("vistas/carga.py", title="Carga semanal", icon=":material/upload_file:"),
-    st.Page("vistas/perfiles.py", title="Perfiles de tienda", icon=":material/category:"),
-    st.Page("vistas/tienda.py", title="Ficha de tienda", icon=":material/store:"),
-    st.Page("vistas/oportunidades.py", title="Oportunidades y simulador", icon=":material/trending_up:"),
-    st.Page("vistas/modelos.py", title="Modelos", icon=":material/model_training:"),
+    st.Page("vistas/resumen.py", title="Resumen", default=True),
+    st.Page("vistas/perfiles.py", title="Perfiles"),
+    st.Page("vistas/tienda.py", title="Tienda"),
+    st.Page("vistas/oportunidades.py", title="Oportunidades"),
+    st.Page("vistas/modelos.py", title="Modelos"),
+    st.Page("vistas/carga.py", title="Carga semanal"),
 ]
-st.navigation(paginas).run()
+st.navigation(paginas, position="top").run()

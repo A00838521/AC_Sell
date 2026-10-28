@@ -9,7 +9,9 @@ SUBIDAS = DATOS / "subidas"
 BD = DATOS / "arca.duckdb"
 MODELOS = RAIZ / "modelos"
 DEMO = RAIZ / "demo_semanas"
-BACKTEST = DATOS / "backtest.json"
+ASSETS = RAIZ / "assets"
+PUBLICADO = RAIZ / "publicado"
+BD_PUBLICADA = PUBLICADO / "tablero.duckdb"
 
 CORTE_INICIAL = date(2025, 9, 29)
 VENTANA = 13

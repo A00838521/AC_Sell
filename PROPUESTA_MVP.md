@@ -38,7 +38,7 @@ Un cluster le pone a cada tienda una etiqueta fija, no dice qué hacer y no camb
 
 ```
 Streamlit (dashboard, un solo proceso Python)
-  Resumen | Carga semanal | Perfiles | Ficha de tienda | Oportunidades y simulador | Modelos
+  Resumen | Perfiles | Tienda | Oportunidades | Modelos | Carga semanal
                  |  llama funciones directamente
                  v
 Paquete arca/
@@ -49,12 +49,15 @@ DuckDB (data/arca.duckdb) + Parquet por semana (data/lago/sellout, data/lago/sel
   hechos agregados: agg_sellout (tienda x categoría x semana), agg_sellin (cliente x categoría x semana)
   catálogos:        dim_tiendas, dim_prod_sellout, dim_prod_sellin, categorias
   resultados:       perfil_hist, relacion_hist, perfil_tienda, gemelas, arquetipos,
-                    oportunidades, opp_skus, tasas_captura, importancias
+                    oportunidades, opp_skus, tasas_captura, importancias, venta_semana
   control:          cargas, parametros, estado, model_runs, metricas_semana
 Modelos versionados en modelos/ (joblib)
+Copia de consulta en publicado/tablero.duckdb (solo las tablas que lee el dashboard)
 ```
 
 **Tecnologías.** Python 3.13, DuckDB, Parquet (pyarrow), pandas, scikit-learn (NMF, vecinos más cercanos y KMeans para comparar), LightGBM, Streamlit y Plotly.
+
+**Copia de consulta.** La base completa pasa de 100 MB con la historia y crece cada semana, así que no cabe en GitHub. Al final de cada proceso copiamos a publicado/tablero.duckdb solo las tablas que lee el dashboard (unos 25 MB). Esa copia es la que va en el repositorio. Si alguien clona el proyecto sin los datos del reto, el dashboard abre la copia en modo de solo consulta. Con la carpeta parquet/limpio puede crear la base completa y cargar semanas.
 
 ## Flujo semanal
 
@@ -68,6 +71,7 @@ Al subir los archivos de una semana y procesarlos:
 6. Se calculan features y tiendas gemelas, y se etiqueta la relación con Arca.
 7. Se entrena un modelo retador y se compara contra el campeón. Solo se activa si no es peor.
 8. Se recalculan oportunidades, SKU sugeridos y tasas de captura.
+9. Se actualiza la copia de consulta.
 
 **Peso por antigüedad.** Al entrenar, cada corte pesa 0.5^(semanas atrás / vida media). Con vida media de 26 semanas, lo de hace medio año pesa la mitad. La vida media se ajusta en el dashboard.
 
@@ -174,17 +178,19 @@ pipeline.py
 
 ## Pantallas
 
-**Resumen.** KPIs, venta de Arca contra la competencia, valor por tipo y por categoría, y las oportunidades con más prioridad.
+**Diseño.** Usamos los colores de Arca Continental, rojo y blanco, y su logo en el encabezado de cada página. En las gráficas Arca va en rojo y la competencia o las otras alternativas en gris. Los mapas de calor van de blanco a rojo. La navegación está arriba para dejar todo el ancho a las tablas.
 
-**Carga semanal.** Subir archivos con su validación, cargar la siguiente semana de la demo, ajustar la memoria del modelo, ver el historial de cargas y reiniciar la demo.
+**Resumen.** Indicadores principales, venta de Arca contra la competencia, valor por tipo de oportunidad y las oportunidades con más prioridad.
 
-**Perfiles de tienda.** Arquetipos, cruce de arquetipo con relación, mezcla por territorio, evolución semanal y tiendas que cambiaron.
+**Perfiles.** Arquetipos, cruce de arquetipo con relación, mezcla por territorio y tiendas que cambiaron.
 
-**Ficha de tienda.** Mezcla de perfil y su evolución, venta semanal, oportunidades con SKU sugeridos, incremental estimado y tiendas gemelas.
+**Tienda.** Mezcla de perfil, venta semanal, oportunidades con SKU sugeridos, incremental estimado y tiendas gemelas.
 
-**Oportunidades y simulador.** Lista filtrable que se descarga en CSV para vendedores, y simulador con escenarios.
+**Oportunidades.** Lista filtrable que se descarga en CSV para vendedores, y simulador con escenarios.
 
-**Modelos.** Aciertos semana a semana, campeón contra retador, backtest, importancia de variables y versiones de arquetipos.
+**Modelos.** Tres pestañas: aprendizaje semanal (aciertos y campeón contra retador), backtest y variables del modelo.
+
+**Carga semanal.** Subir archivos con su validación, cargar la siguiente semana de la demo, ajustar la memoria del modelo, ver el historial de cargas y reiniciar la demo. En la copia de consulta solo muestra el historial.
 
 ## Validación
 
